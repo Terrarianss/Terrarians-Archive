@@ -24,10 +24,12 @@ There are a few classes in the game which consistens of four classes: Melee, Ran
 - Summoner has by far the worse defense and the whips lack oftentimes range but inexchange has the highest damage output in the game.
 Within the classes or of course different weapon and armor types but in general the rules for the most part still exist.`,
     checklist: [
-      "Build at least 3 valid NPC houses",
-      "Mine Iron/Lead and Silver/Tungsten underground",
-      "Find Life Crystals to increase max HP to 200+",
-      "Defeat King Slime or the Eye of Cthulhu"
+      "Find heart crystals and use until 180 health, beware having 200 or more will enable the chance that events and bosses will spawn.",
+      "Try to get one of the recommended armor (editors note: recommendations are not yet added)",
+      "Try to get one of the recommended weapons",
+      "Build atleast three valid npc houses and again in a different biome and buy a pylon in each",
+      "Try to defeat either Eye of Cthulu or King Slime, to check how to spawn them. Check gel or lens with the guide in order to see the different crafting recipes",
+      "Explore the whole surface not including the sky"
     ]
   },
   {
