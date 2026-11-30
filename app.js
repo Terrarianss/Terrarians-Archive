@@ -3,58 +3,6 @@ const homeContent = {
   text: "Welcome to the Terraria guide, Terrarian. This guide includes general tips, what you are abe to do and a checklist at the bottom of the page to give a rough idea of what you can achieve which includes item recommandations, stuff which can be handy for now and later and goals to keep in mind. Once you have completed everything in one chapter you're able to move on to the next. Nothing is required but is recommended to complete before moving on."
 };
 
-const recommendationsData = [
-  {
-    id: "general",
-    label: "General",
-    note: "General item and utility recommendations for exploration and progression will be expanded here as chapters are filled out."
-  },
-  {
-    id: "melee",
-    label: "Melee",
-    weapons: [
-      "Platnium or gold broadsword",
-      "Light's bane or Blood Butcherer",
-      "Blade of grass",
-      "Enchanted sword",
-      "Starfury",
-      "Malaise or Artery",
-      "Amazon",
-      "Storm spear",
-      "Thorn Chakram",
-      "Trimarang"
-    ],
-    armor: [
-      "Gold or Platnium armor"
-    ]
-  },
-  {
-    id: "ranger",
-    label: "Ranger",
-    weapons: [
-      "Demon or Tendon bow",
-      "Minishark",
-      "Boomstick",
-      "Musket",
-      "The Undertaker"
-    ],
-    armor: [
-      "Fossil armor",
-      "Gold or platnium armor"
-    ]
-  },
-  {
-    id: "mage",
-    label: "Mage",
-    note: "Editors comment mage and summoner is coming later"
-  },
-  {
-    id: "summoner",
-    label: "Summoner",
-    note: "Editors comment mage and summoner is coming later"
-  }
-];
-
 const chapters = [
   {
     id: 1,
@@ -75,6 +23,47 @@ There are a few classes in the game which consistens of four classes: Melee, Ran
 - Mage has slighty worse damage then ranger but in exchange has a far bigger variety of weapons and statuses it can inflict and also runs on a recourse which continuously refills on its own even while attacking.
 - Summoner has by far the worse defense and the whips lack oftentimes range but inexchange has the highest damage output in the game.
 Within the classes or of course different weapon and armor types but in general the rules for the most part still exist.`,
+    recommendations: {
+      general: [
+        "General recommendations for this chapter will be added here."
+      ],
+      melee: {
+        weapons: [
+          "Platnium or gold broadsword",
+          "Light's bane or Blood Butcherer",
+          "Blade of grass",
+          "Enchanted sword",
+          "Starfury",
+          "Malaise or Artery",
+          "Amazon",
+          "Storm spear",
+          "Thorn Chakram",
+          "Trimarang"
+        ],
+        armor: [
+          "Gold or Platnium armor"
+        ]
+      },
+      ranger: {
+        weapons: [
+          "Demon or Tendon bow",
+          "Minishark",
+          "Boomstick",
+          "Musket",
+          "The Undertaker"
+        ],
+        armor: [
+          "Fossil armor",
+          "Gold or platnium armor"
+        ]
+      },
+      mage: {
+        note: "Editors comment mage and summoner is coming later"
+      },
+      summoner: {
+        note: "Editors comment mage and summoner is coming later"
+      }
+    },
     checklist: [
       "Find heart crystals and use until 180 health, beware having 200 or more will enable the chance that events and bosses will spawn.",
       "Try to get one of the recommended armor (editors note: recommendations are not yet added)",
@@ -252,6 +241,111 @@ function renderSidebar(chapterData, activeId, isRecommendations = false) {
   });
 }
 
+function renderRecommendationCategoryContent(body, categoryData) {
+  if (!categoryData) {
+    const p = document.createElement("p");
+    p.className = "muted-note";
+    p.textContent = "Recommendations for this chapter will be added soon.";
+    body.appendChild(p);
+    return;
+  }
+
+  if (Array.isArray(categoryData)) {
+    const ul = document.createElement("ul");
+    ul.className = "rec-list";
+    categoryData.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    return;
+  }
+
+  if (categoryData.weapons && categoryData.weapons.length > 0) {
+    const weaponsHeading = document.createElement("h3");
+    weaponsHeading.className = "rec-subheading";
+    weaponsHeading.textContent = "Weapons";
+    body.appendChild(weaponsHeading);
+
+    const weaponsUl = document.createElement("ul");
+    weaponsUl.className = "rec-list";
+    categoryData.weapons.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      weaponsUl.appendChild(li);
+    });
+    body.appendChild(weaponsUl);
+  }
+
+  if (categoryData.armor && categoryData.armor.length > 0) {
+    const armorHeading = document.createElement("h3");
+    armorHeading.className = "rec-subheading";
+    armorHeading.textContent = "Armor";
+    body.appendChild(armorHeading);
+
+    const armorUl = document.createElement("ul");
+    armorUl.className = "rec-list";
+    categoryData.armor.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      armorUl.appendChild(li);
+    });
+    body.appendChild(armorUl);
+  }
+
+  if (categoryData.note) {
+    const p = document.createElement("p");
+    p.className = "muted-note";
+    p.textContent = categoryData.note;
+    body.appendChild(p);
+  }
+}
+
+function createChapterRecommendationsPanel(chapter, activeCategory = "general") {
+  const categories = [
+    { id: "general", label: "General" },
+    { id: "melee", label: "Melee" },
+    { id: "ranger", label: "Ranger" },
+    { id: "mage", label: "Mage" },
+    { id: "summoner", label: "Summoner" }
+  ];
+
+  return createFramedPanel("Recommendations", (body) => {
+    const tabsRow = document.createElement("div");
+    tabsRow.className = "rec-tabs";
+    tabsRow.style.marginBottom = "12px";
+
+    const detailsContainer = document.createElement("div");
+
+    const renderCategory = (catId) => {
+      tabsRow.querySelectorAll(".rec-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.catId === catId);
+      });
+
+      detailsContainer.innerHTML = "";
+      const catData = chapter.recommendations ? chapter.recommendations[catId] : null;
+      renderRecommendationCategoryContent(detailsContainer, catData);
+    };
+
+    categories.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rec-tab-btn" + (cat.id === activeCategory ? " active" : "");
+      btn.dataset.catId = cat.id;
+      btn.textContent = cat.label;
+      btn.addEventListener("click", () => {
+        renderCategory(cat.id);
+      });
+      tabsRow.appendChild(btn);
+    });
+
+    body.appendChild(tabsRow);
+    body.appendChild(detailsContainer);
+    renderCategory(activeCategory);
+  });
+}
+
 function selectHome() {
   const titleEl = document.getElementById("chapter-title");
   const contentEl = document.getElementById("chapter-content");
@@ -282,17 +376,21 @@ function selectRecommendations(activeCategoryId = "general") {
   if (contentEl) {
     contentEl.innerHTML = "";
 
+    const chaptersWithRecs = chapters.filter((c) => c.recommendations);
+    const chapterToShow = chaptersWithRecs[0] || chapters[0];
+
     const categorySelectorPanel = createFramedPanel("Categories", (body) => {
       const tabsRow = document.createElement("div");
       tabsRow.className = "rec-tabs";
 
-      recommendationsData.forEach((cat) => {
+      ["general", "melee", "ranger", "mage", "summoner"].forEach((catId) => {
+        const label = catId.charAt(0).toUpperCase() + catId.slice(1);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "rec-tab-btn" + (cat.id === activeCategoryId ? " active" : "");
-        btn.textContent = cat.label;
+        btn.className = "rec-tab-btn" + (catId === activeCategoryId ? " active" : "");
+        btn.textContent = label;
         btn.addEventListener("click", () => {
-          selectRecommendations(cat.id);
+          selectRecommendations(catId);
         });
         tabsRow.appendChild(btn);
       });
@@ -300,49 +398,17 @@ function selectRecommendations(activeCategoryId = "general") {
       body.appendChild(tabsRow);
     });
 
-    const selectedCat =
-      recommendationsData.find((c) => c.id === activeCategoryId) || recommendationsData[0];
-
-    const detailsPanel = createFramedPanel(selectedCat.label, (body) => {
-      if (selectedCat.weapons && selectedCat.weapons.length > 0) {
-        const weaponsHeading = document.createElement("h3");
-        weaponsHeading.className = "rec-subheading";
-        weaponsHeading.textContent = "Weapons";
-        body.appendChild(weaponsHeading);
-
-        const weaponsUl = document.createElement("ul");
-        weaponsUl.className = "rec-list";
-        selectedCat.weapons.forEach((item) => {
-          const li = document.createElement("li");
-          li.textContent = item;
-          weaponsUl.appendChild(li);
-        });
-        body.appendChild(weaponsUl);
+    const detailsPanel = createFramedPanel(
+      `${chapterToShow.title} — ${
+        activeCategoryId.charAt(0).toUpperCase() + activeCategoryId.slice(1)
+      }`,
+      (body) => {
+        const catData = chapterToShow.recommendations
+          ? chapterToShow.recommendations[activeCategoryId]
+          : null;
+        renderRecommendationCategoryContent(body, catData);
       }
-
-      if (selectedCat.armor && selectedCat.armor.length > 0) {
-        const armorHeading = document.createElement("h3");
-        armorHeading.className = "rec-subheading";
-        armorHeading.textContent = "Armor";
-        body.appendChild(armorHeading);
-
-        const armorUl = document.createElement("ul");
-        armorUl.className = "rec-list";
-        selectedCat.armor.forEach((item) => {
-          const li = document.createElement("li");
-          li.textContent = item;
-          armorUl.appendChild(li);
-        });
-        body.appendChild(armorUl);
-      }
-
-      if (selectedCat.note) {
-        const p = document.createElement("p");
-        p.className = "muted-note";
-        p.textContent = selectedCat.note;
-        body.appendChild(p);
-      }
-    });
+    );
 
     contentEl.appendChild(categorySelectorPanel);
     contentEl.appendChild(detailsPanel);
@@ -374,6 +440,9 @@ function selectChapter(id) {
       });
       contentEl.appendChild(guidePanel);
     }
+
+    const recommendationsPanel = createChapterRecommendationsPanel(chapter, "general");
+    contentEl.appendChild(recommendationsPanel);
 
     const checklistPanel = createFramedPanel("Checklist", (body) => {
       const ul = document.createElement("ul");
@@ -480,7 +549,6 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     homeContent,
-    recommendationsData,
     chapters,
     renderSidebar,
     selectHome,
