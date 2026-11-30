@@ -3,6 +3,58 @@ const homeContent = {
   text: "Welcome to the Terraria guide, Terrarian. This guide includes general tips, what you are abe to do and a checklist at the bottom of the page to give a rough idea of what you can achieve which includes item recommandations, stuff which can be handy for now and later and goals to keep in mind. Once you have completed everything in one chapter you're able to move on to the next. Nothing is required but is recommended to complete before moving on."
 };
 
+const recommendationsData = [
+  {
+    id: "general",
+    label: "General",
+    note: "General item and utility recommendations for exploration and progression will be expanded here as chapters are filled out."
+  },
+  {
+    id: "melee",
+    label: "Melee",
+    weapons: [
+      "Platnium or gold broadsword",
+      "Light's bane or Blood Butcherer",
+      "Blade of grass",
+      "Enchanted sword",
+      "Starfury",
+      "Malaise or Artery",
+      "Amazon",
+      "Storm spear",
+      "Thorn Chakram",
+      "Trimarang"
+    ],
+    armor: [
+      "Gold or Platnium armor"
+    ]
+  },
+  {
+    id: "ranger",
+    label: "Ranger",
+    weapons: [
+      "Demon or Tendon bow",
+      "Minishark",
+      "Boomstick",
+      "Musket",
+      "The Undertaker"
+    ],
+    armor: [
+      "Fossil armor",
+      "Gold or platnium armor"
+    ]
+  },
+  {
+    id: "mage",
+    label: "Mage",
+    note: "Editors comment mage and summoner is coming later"
+  },
+  {
+    id: "summoner",
+    label: "Summoner",
+    note: "Editors comment mage and summoner is coming later"
+  }
+];
+
 const chapters = [
   {
     id: 1,
@@ -162,13 +214,22 @@ function createFramedPanel(headerText, bodyBuilder) {
   return panel;
 }
 
-function renderSidebar(chapterData, activeId) {
+function renderSidebar(chapterData, activeId, isRecommendations = false) {
   const homeBtn = document.getElementById("home-btn");
   if (homeBtn) {
-    if (activeId === null) {
+    if (!isRecommendations && activeId === null) {
       homeBtn.classList.add("active");
     } else {
       homeBtn.classList.remove("active");
+    }
+  }
+
+  const recBtn = document.getElementById("recommendations-btn");
+  if (recBtn) {
+    if (isRecommendations) {
+      recBtn.classList.add("active");
+    } else {
+      recBtn.classList.remove("active");
     }
   }
 
@@ -178,7 +239,8 @@ function renderSidebar(chapterData, activeId) {
   listEl.innerHTML = "";
   chapterData.forEach((chapter) => {
     const li = document.createElement("li");
-    li.className = "chapter-item" + (chapter.id === activeId ? " active" : "");
+    li.className =
+      "chapter-item" + (!isRecommendations && chapter.id === activeId ? " active" : "");
     li.textContent = chapter.title;
     li.dataset.id = chapter.id;
 
@@ -208,7 +270,85 @@ function selectHome() {
     contentEl.appendChild(overviewPanel);
   }
 
-  renderSidebar(chapters, null);
+  renderSidebar(chapters, null, false);
+}
+
+function selectRecommendations(activeCategoryId = "general") {
+  const titleEl = document.getElementById("chapter-title");
+  const contentEl = document.getElementById("chapter-content");
+
+  if (titleEl) titleEl.textContent = "Recommendations";
+
+  if (contentEl) {
+    contentEl.innerHTML = "";
+
+    const categorySelectorPanel = createFramedPanel("Categories", (body) => {
+      const tabsRow = document.createElement("div");
+      tabsRow.className = "rec-tabs";
+
+      recommendationsData.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rec-tab-btn" + (cat.id === activeCategoryId ? " active" : "");
+        btn.textContent = cat.label;
+        btn.addEventListener("click", () => {
+          selectRecommendations(cat.id);
+        });
+        tabsRow.appendChild(btn);
+      });
+
+      body.appendChild(tabsRow);
+    });
+
+    const selectedCat =
+      recommendationsData.find((c) => c.id === activeCategoryId) || recommendationsData[0];
+
+    const detailsPanel = createFramedPanel(selectedCat.label, (body) => {
+      if (selectedCat.weapons && selectedCat.weapons.length > 0) {
+        const weaponsHeading = document.createElement("h3");
+        weaponsHeading.className = "rec-subheading";
+        weaponsHeading.textContent = "Weapons";
+        body.appendChild(weaponsHeading);
+
+        const weaponsUl = document.createElement("ul");
+        weaponsUl.className = "rec-list";
+        selectedCat.weapons.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          weaponsUl.appendChild(li);
+        });
+        body.appendChild(weaponsUl);
+      }
+
+      if (selectedCat.armor && selectedCat.armor.length > 0) {
+        const armorHeading = document.createElement("h3");
+        armorHeading.className = "rec-subheading";
+        armorHeading.textContent = "Armor";
+        body.appendChild(armorHeading);
+
+        const armorUl = document.createElement("ul");
+        armorUl.className = "rec-list";
+        selectedCat.armor.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          armorUl.appendChild(li);
+        });
+        body.appendChild(armorUl);
+      }
+
+      if (selectedCat.note) {
+        const p = document.createElement("p");
+        p.className = "muted-note";
+        p.textContent = selectedCat.note;
+        body.appendChild(p);
+      }
+    });
+
+    contentEl.appendChild(categorySelectorPanel);
+    contentEl.appendChild(detailsPanel);
+  }
+
+  renderSidebar(chapters, null, true);
 }
 
 function selectChapter(id) {
@@ -312,7 +452,7 @@ function selectChapter(id) {
     contentEl.appendChild(bottomGrid);
   }
 
-  renderSidebar(chapters, id);
+  renderSidebar(chapters, id, false);
 }
 
 if (typeof document !== "undefined") {
@@ -321,6 +461,12 @@ if (typeof document !== "undefined") {
     if (homeBtn) {
       homeBtn.addEventListener("click", selectHome);
     }
+
+    const recBtn = document.getElementById("recommendations-btn");
+    if (recBtn) {
+      recBtn.addEventListener("click", () => selectRecommendations("general"));
+    }
+
     selectHome();
   };
 
@@ -332,5 +478,13 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { homeContent, chapters, renderSidebar, selectHome, selectChapter };
+  module.exports = {
+    homeContent,
+    recommendationsData,
+    chapters,
+    renderSidebar,
+    selectHome,
+    selectRecommendations,
+    selectChapter
+  };
 }

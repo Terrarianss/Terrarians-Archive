@@ -1,18 +1,18 @@
-# Terrarian
+# [Terrarian's Archive]
 
-A guide that will give tips, general item recommandation and a checklist of what to do.
+## Klantwens
+[Wie is de klant en wat wil die kunnen doen?]
 
-## Project Structure
+## Hoofdissues
+- [D) Klantvraag en ontwerp](https://github.com/TEAM/REPO/issues/NUMMER-D)
+- [E) Bouw en eerste tests](https://github.com/TEAM/REPO/issues/NUMMER-E)
+- [I) Verbetering en hertests](https://github.com/TEAM/REPO/issues/NUMMER-I)
+- [M) Uitleg en samenwerking](https://github.com/TEAM/REPO/issues/NUMMER-M)
 
-- `index.html` — Core HTML layout and embedded CSS styling.
-- `app.js` — Chapter data store, interactive checklist state, and DOM rendering/navigation logic.
-- `tests.js` — Basic Node.js assertions to verify the project structure and default state.
-- `README.md` — Project documentation.
+## Zo gebruik je het
+1. [Waar begin je?]
+2. [Wat doe je en wat zie je daarna?]
 
-## Getting Started on vscode.dev
-
-1. **View the website:** Open `index.html` directly in your browser or preview it in your workspace.
-2. **Edit chapters or checklists:** Update the `chapters` array inside `app.js`.
-3. **Run tests:** If running in an environment with Node.js support, run:
-   ```bash
-   node tests.js
+## Code en demo
+- [Broncode](https://github.com/TEAM/REPO)
+- [Open de demo](https://JULLIE-DEMO)
