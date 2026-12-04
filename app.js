@@ -201,7 +201,8 @@ Within the classes or of course different weapon and armor types but in general 
     title: "The Cult and the Chaos that comes after",
     requirements: {
       bosses: [
-        "Lunatic Cultist"
+        "Lunatic Cultist",
+        "Skeletron"
       ],
       notes: []
     },
