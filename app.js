@@ -23,6 +23,12 @@ There are a few classes in the game which consistens of four classes: Melee, Ran
 - Mage has slighty worse damage then ranger but in exchange has a far bigger variety of weapons and statuses it can inflict and also runs on a recourse which continuously refills on its own even while attacking.
 - Summoner has by far the worse defense and the whips lack oftentimes range but inexchange has the highest damage output in the game.
 Within the classes or of course different weapon and armor types but in general the rules for the most part still exist.`,
+    requirements: {
+      bosses: [
+        "No required bosses to progress past this chapter (Eye of Cthulhu or King Slime are optional early milestones)."
+      ],
+      notes: []
+    },
     recommendations: {
       general: [
         "General recommendations for this chapter will be added here."
@@ -76,6 +82,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 2,
     title: "Preparation",
+    requirements: {
+      bosses: [
+        "Eater of Worlds or Brain of Cthulhu (required to craft evil pickaxes)"
+      ],
+      notes: []
+    },
     checklist: [
       "Defeat Eater of Worlds or Brain of Cthulhu",
       "Craft a Nightmare Pickaxe or Deathbringer Pickaxe",
@@ -86,6 +98,15 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 3,
     title: "The Dungeon",
+    description: "This Chapter is not required to do right now but is higly recommended as the loot gained is highly beneficial and the boss is required to be defeated but can be done much later.",
+    requirements: {
+      bosses: [
+        "Skeletron"
+      ],
+      notes: [
+        "Is required to be defeated but is not necessary until much later."
+      ]
+    },
     checklist: [
       "Speak to the Old Man at night and defeat Skeletron",
       "Loot Locked Gold Chests using Golden Keys",
@@ -96,6 +117,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 4,
     title: "The Wall to a new Beginning",
+    requirements: {
+      bosses: [
+        "Wall of Flesh"
+      ],
+      notes: []
+    },
     checklist: [
       "Build the Underworld bridge",
       "Prepare buffs (Ironskin, Regeneration, Swiftness, Well Fed)",
@@ -106,6 +133,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 5,
     title: "Rediscovery",
+    requirements: {
+      bosses: [
+        "No additional bosses required before starting Hardmode ore progression"
+      ],
+      notes: []
+    },
     checklist: [
       "Smash at least 3–6 Altars for Cobalt/Palladium, Mythril/Orichalcum, and Adamantite/Titanium",
       "Craft a Mythril or Orichalcum Anvil and Adamantite/Titanium Forge",
@@ -116,6 +149,14 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 6,
     title: "Mechanical Destruction",
+    requirements: {
+      bosses: [
+        "The Destroyer",
+        "The Twins",
+        "Skeletron Prime"
+      ],
+      notes: []
+    },
     checklist: [
       "Defeat The Destroyer",
       "Defeat The Twins",
@@ -126,6 +167,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 7,
     title: "The Restless Jungle",
+    requirements: {
+      bosses: [
+        "Plantera"
+      ],
+      notes: []
+    },
     checklist: [
       "Mine Chlorophyte and craft advanced armor/weapons",
       "Collect Life Fruit until HP reaches 500",
@@ -136,6 +183,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 8,
     title: "Guardian of the Temple",
+    requirements: {
+      bosses: [
+        "Golem"
+      ],
+      notes: []
+    },
     checklist: [
       "Enter the Jungle Temple and clear the rooms",
       "Collect Lihzahrd Power Cells from chests and enemies",
@@ -146,6 +199,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 9,
     title: "The Cult and the Chaos that comes after",
+    requirements: {
+      bosses: [
+        "Lunatic Cultist"
+      ],
+      notes: []
+    },
     checklist: [
       "Defeat the Lunatic Cultist at the Dungeon entrance",
       "Destroy the Solar, Vortex, Nebula, and Stardust Pillars",
@@ -156,6 +215,12 @@ Within the classes or of course different weapon and armor types but in general 
   {
     id: 10,
     title: "The One above it all",
+    requirements: {
+      bosses: [
+        "Moon Lord"
+      ],
+      notes: []
+    },
     checklist: [
       "Defeat Moon Lord",
       "Mine or collect Luminite to craft Luminite Tools and Armor",
@@ -203,10 +268,10 @@ function createFramedPanel(headerText, bodyBuilder) {
   return panel;
 }
 
-function renderSidebar(chapterData, activeId, isRecommendations = false) {
+function renderSidebar(chapterData, activeId, activeSidebarTab = null) {
   const homeBtn = document.getElementById("home-btn");
   if (homeBtn) {
-    if (!isRecommendations && activeId === null) {
+    if (activeSidebarTab === null && activeId === null) {
       homeBtn.classList.add("active");
     } else {
       homeBtn.classList.remove("active");
@@ -215,10 +280,19 @@ function renderSidebar(chapterData, activeId, isRecommendations = false) {
 
   const recBtn = document.getElementById("recommendations-btn");
   if (recBtn) {
-    if (isRecommendations) {
+    if (activeSidebarTab === "recommendations") {
       recBtn.classList.add("active");
     } else {
       recBtn.classList.remove("active");
+    }
+  }
+
+  const reqBtn = document.getElementById("requirements-btn");
+  if (reqBtn) {
+    if (activeSidebarTab === "requirements") {
+      reqBtn.classList.add("active");
+    } else {
+      reqBtn.classList.remove("active");
     }
   }
 
@@ -229,7 +303,7 @@ function renderSidebar(chapterData, activeId, isRecommendations = false) {
   chapterData.forEach((chapter) => {
     const li = document.createElement("li");
     li.className =
-      "chapter-item" + (!isRecommendations && chapter.id === activeId ? " active" : "");
+      "chapter-item" + (activeSidebarTab === null && chapter.id === activeId ? " active" : "");
     li.textContent = chapter.title;
     li.dataset.id = chapter.id;
 
@@ -238,6 +312,46 @@ function renderSidebar(chapterData, activeId, isRecommendations = false) {
     });
 
     listEl.appendChild(li);
+  });
+}
+
+function renderChapterRequirementsBody(body, chapter) {
+  const reqs = chapter.requirements;
+
+  const bossesHeading = document.createElement("h3");
+  bossesHeading.className = "rec-subheading";
+  bossesHeading.textContent = "Required Bosses";
+  body.appendChild(bossesHeading);
+
+  const bossesList = document.createElement("ul");
+  bossesList.className = "rec-list";
+
+  const bossItems =
+    reqs && Array.isArray(reqs.bosses) && reqs.bosses.length > 0
+      ? reqs.bosses
+      : ["Boss requirements for this chapter will be updated soon."];
+
+  bossItems.forEach((boss) => {
+    const li = document.createElement("li");
+    li.textContent = boss;
+    bossesList.appendChild(li);
+  });
+  body.appendChild(bossesList);
+
+  if (reqs && Array.isArray(reqs.notes) && reqs.notes.length > 0) {
+    reqs.notes.forEach((noteText) => {
+      const p = document.createElement("p");
+      p.className = "muted-note";
+      p.style.marginTop = "8px";
+      p.textContent = noteText;
+      body.appendChild(p);
+    });
+  }
+}
+
+function createChapterRequirementsPanel(chapter) {
+  return createFramedPanel("Requirements", (body) => {
+    renderChapterRequirementsBody(body, chapter);
   });
 }
 
@@ -364,7 +478,7 @@ function selectHome() {
     contentEl.appendChild(overviewPanel);
   }
 
-  renderSidebar(chapters, null, false);
+  renderSidebar(chapters, null, null);
 }
 
 function selectRecommendations(activeCategoryId = "general") {
@@ -414,7 +528,27 @@ function selectRecommendations(activeCategoryId = "general") {
     contentEl.appendChild(detailsPanel);
   }
 
-  renderSidebar(chapters, null, true);
+  renderSidebar(chapters, null, "recommendations");
+}
+
+function selectRequirements() {
+  const titleEl = document.getElementById("chapter-title");
+  const contentEl = document.getElementById("chapter-content");
+
+  if (titleEl) titleEl.textContent = "Requirements";
+
+  if (contentEl) {
+    contentEl.innerHTML = "";
+
+    chapters.forEach((chapter) => {
+      const panel = createFramedPanel(chapter.title, (body) => {
+        renderChapterRequirementsBody(body, chapter);
+      });
+      contentEl.appendChild(panel);
+    });
+  }
+
+  renderSidebar(chapters, null, "requirements");
 }
 
 function selectChapter(id) {
@@ -440,6 +574,9 @@ function selectChapter(id) {
       });
       contentEl.appendChild(guidePanel);
     }
+
+    const requirementsPanel = createChapterRequirementsPanel(chapter);
+    contentEl.appendChild(requirementsPanel);
 
     const recommendationsPanel = createChapterRecommendationsPanel(chapter, "general");
     contentEl.appendChild(recommendationsPanel);
@@ -521,7 +658,7 @@ function selectChapter(id) {
     contentEl.appendChild(bottomGrid);
   }
 
-  renderSidebar(chapters, id, false);
+  renderSidebar(chapters, id, null);
 }
 
 if (typeof document !== "undefined") {
@@ -534,6 +671,11 @@ if (typeof document !== "undefined") {
     const recBtn = document.getElementById("recommendations-btn");
     if (recBtn) {
       recBtn.addEventListener("click", () => selectRecommendations("general"));
+    }
+
+    const reqBtn = document.getElementById("requirements-btn");
+    if (reqBtn) {
+      reqBtn.addEventListener("click", selectRequirements);
     }
 
     selectHome();
@@ -553,6 +695,7 @@ if (typeof module !== "undefined" && module.exports) {
     renderSidebar,
     selectHome,
     selectRecommendations,
+    selectRequirements,
     selectChapter
   };
 }

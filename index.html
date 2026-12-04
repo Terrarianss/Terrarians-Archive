@@ -69,6 +69,10 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
+    .sidebar-tab-btn + .sidebar-tab-btn {
+      margin-top: 8px;
+    }
+
     .sidebar-tab-btn:hover,
     .sidebar-tab-btn.active {
       background: #4c3c36;
@@ -303,6 +307,9 @@
     <button id="recommendations-btn" type="button" class="sidebar-tab-btn">
       Recommendations
     </button>
+    <button id="requirements-btn" type="button" class="sidebar-tab-btn">
+      Requirements
+    </button>
   </aside>
 
   <main class="main-container">
@@ -321,6 +328,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
