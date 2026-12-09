@@ -689,7 +689,7 @@ function selectDatabase() {
     // 2. Overall Progress Bar Panel
     const summaryPanel = createFramedPanel("Totale Voortgang", (body) => {
       const label = document.createElement("p");
-      label.textContent = `Voltooid: ${doneCount} van de ${totalCount} doelen (${pct}%)`;
+      label.textContent = `Done: ${doneCount} van de ${totalCount} doelen (${pct}%)`;
       body.appendChild(label);
 
       const bar = document.createElement("div");
@@ -726,7 +726,7 @@ function selectDatabase() {
           <td>${r.chapterId}.${r.index}</td>
           <td>${r.chapterTitle}</td>
           <td>${r.task}</td>
-          <td>${r.completed ? "Voltooid" : "Open"}</td>
+          <td>${r.completed ? "Done" : "Open"}</td>
         `;
         tbody.appendChild(tr);
       });
