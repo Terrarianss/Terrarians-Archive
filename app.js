@@ -232,14 +232,73 @@ Within the classes or of course different weapon and armor types but in general 
 ];
 
 const STORAGE_KEY = "terrarian_checklist_progress";
+const SHEET_URL_KEY = "terrarian_google_sheet_url";
+
 let completedItems = {};
+let sheetWebAppUrl = "";
+
 if (typeof localStorage !== "undefined") {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) completedItems = JSON.parse(saved);
+    sheetWebAppUrl = localStorage.getItem(SHEET_URL_KEY) || "";
   } catch (e) {
     completedItems = {};
   }
+}
+
+function buildFlatProgressRows() {
+  const rows = [];
+  chapters.forEach((chapter) => {
+    chapter.checklist.forEach((task, index) => {
+      const key = `${chapter.id}-${index}`;
+      rows.push({
+        chapterId: chapter.id,
+        chapterTitle: chapter.title,
+        index: index + 1,
+        task,
+        completed: !!completedItems[key]
+      });
+    });
+  });
+  return rows;
+}
+
+async function syncToGoogleSheet() {
+  if (!sheetWebAppUrl || typeof fetch === "undefined") return;
+  try {
+    await fetch(sheetWebAppUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ items: buildFlatProgressRows() })
+    });
+  } catch (e) {
+    // Ignore background sync errors
+  }
+}
+
+async function pullFromGoogleSheet() {
+  if (!sheetWebAppUrl || typeof fetch === "undefined") return false;
+  try {
+    const res = await fetch(sheetWebAppUrl);
+    const json = await res.json();
+    if (json && json.completedItems) {
+      const mapped = {};
+      Object.entries(json.completedItems).forEach(([key, val]) => {
+        const [chId, oneBasedIdx] = key.split("-");
+        mapped[`${chId}-${Number(oneBasedIdx) - 1}`] = !!val;
+      });
+      completedItems = mapped;
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completedItems));
+      }
+      return true;
+    }
+  } catch (e) {
+    // Ignore pull errors
+  }
+  return false;
 }
 
 function saveProgress() {
@@ -250,6 +309,7 @@ function saveProgress() {
       // Ignore storage errors
     }
   }
+  syncToGoogleSheet();
 }
 
 function createFramedPanel(headerText, bodyBuilder) {
@@ -272,29 +332,22 @@ function createFramedPanel(headerText, bodyBuilder) {
 function renderSidebar(chapterData, activeId, activeSidebarTab = null) {
   const homeBtn = document.getElementById("home-btn");
   if (homeBtn) {
-    if (activeSidebarTab === null && activeId === null) {
-      homeBtn.classList.add("active");
-    } else {
-      homeBtn.classList.remove("active");
-    }
+    homeBtn.classList.toggle("active", activeSidebarTab === null && activeId === null);
   }
 
   const recBtn = document.getElementById("recommendations-btn");
   if (recBtn) {
-    if (activeSidebarTab === "recommendations") {
-      recBtn.classList.add("active");
-    } else {
-      recBtn.classList.remove("active");
-    }
+    recBtn.classList.toggle("active", activeSidebarTab === "recommendations");
   }
 
   const reqBtn = document.getElementById("requirements-btn");
   if (reqBtn) {
-    if (activeSidebarTab === "requirements") {
-      reqBtn.classList.add("active");
-    } else {
-      reqBtn.classList.remove("active");
-    }
+    reqBtn.classList.toggle("active", activeSidebarTab === "requirements");
+  }
+
+  const dbBtn = document.getElementById("database-btn");
+  if (dbBtn) {
+    dbBtn.classList.toggle("active", activeSidebarTab === "database");
   }
 
   const listEl = document.getElementById("chapter-list");
@@ -552,6 +605,143 @@ function selectRequirements() {
   renderSidebar(chapters, null, "requirements");
 }
 
+function selectDatabase() {
+  const titleEl = document.getElementById("chapter-title");
+  const contentEl = document.getElementById("chapter-content");
+
+  if (titleEl) titleEl.textContent = "Progress Database (Google Sheets)";
+
+  if (contentEl) {
+    contentEl.innerHTML = "";
+
+    const rows = buildFlatProgressRows();
+    const totalCount = rows.length;
+    const doneCount = rows.filter((r) => r.completed).length;
+    const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+    // 1. Google Sheets Connection Panel
+    const connectionPanel = createFramedPanel("Google Spreadsheets Koppeling", (body) => {
+      const info = document.createElement("p");
+      info.className = "muted-note";
+      info.textContent =
+        "Plak hieronder je Google Apps Script Web-app URL om je voortgang automatisch op te slaan in en op te halen uit je Google Spreadsheet.";
+      body.appendChild(info);
+
+      const row = document.createElement("div");
+      row.className = "db-input-row";
+
+      const input = document.createElement("input");
+      input.type = "url";
+      input.className = "db-input";
+      input.placeholder = "https://script.google.com/macros/s/.../exec";
+      input.value = sheetWebAppUrl;
+
+      const statusMsg = document.createElement("p");
+      statusMsg.className = "muted-note";
+      statusMsg.style.marginTop = "8px";
+      statusMsg.textContent = sheetWebAppUrl
+        ? "Status: Gekoppeld met Google Sheets."
+        : "Status: Lokaal opgeslagen (nog geen Google Sheet URL ingesteld).";
+
+      const saveUrlBtn = document.createElement("button");
+      saveUrlBtn.type = "button";
+      saveUrlBtn.className = "rec-tab-btn";
+      saveUrlBtn.textContent = "Opslaan & Synchroniseren";
+      saveUrlBtn.addEventListener("click", async () => {
+        sheetWebAppUrl = input.value.trim();
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(SHEET_URL_KEY, sheetWebAppUrl);
+        }
+        if (sheetWebAppUrl) {
+          statusMsg.textContent = "Bezig met synchroniseren naar Google Sheets...";
+          await syncToGoogleSheet();
+          statusMsg.textContent = "Opgeslagen en gesynchroniseerd naar Google Sheets!";
+        } else {
+          statusMsg.textContent = "URL gewist. Alleen lokale opslag actief.";
+        }
+      });
+
+      const loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "rec-tab-btn";
+      loadBtn.textContent = "Ophalen uit Sheet";
+      loadBtn.addEventListener("click", async () => {
+        if (!sheetWebAppUrl) {
+          statusMsg.textContent = "Vul eerst een Google Apps Script Web-app URL in.";
+          return;
+        }
+        statusMsg.textContent = "Gegevens ophalen uit Google Sheets...";
+        const ok = await pullFromGoogleSheet();
+        if (ok) {
+          selectDatabase();
+        } else {
+          statusMsg.textContent = "Kon niet ophalen. Controleer of de Web-app toegang op 'Iedereen' staat.";
+        }
+      });
+
+      row.appendChild(input);
+      row.appendChild(saveUrlBtn);
+      row.appendChild(loadBtn);
+      body.appendChild(row);
+      body.appendChild(statusMsg);
+    });
+
+    // 2. Overall Progress Bar Panel
+    const summaryPanel = createFramedPanel("Totale Voortgang", (body) => {
+      const label = document.createElement("p");
+      label.textContent = `Voltooid: ${doneCount} van de ${totalCount} doelen (${pct}%)`;
+      body.appendChild(label);
+
+      const bar = document.createElement("div");
+      bar.className = "db-progress-bar";
+
+      const fill = document.createElement("div");
+      fill.className = "db-progress-fill";
+      fill.style.width = `${pct}%`;
+
+      bar.appendChild(fill);
+      body.appendChild(bar);
+    });
+
+    // 3. Full Database Table Panel
+    const tablePanel = createFramedPanel("Volledige Checklist Tabel", (body) => {
+      const table = document.createElement("table");
+      table.className = "db-table";
+
+      const thead = document.createElement("thead");
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>Chapter</th>
+          <th>Doel</th>
+          <th>Status</th>
+        </tr>
+      `;
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.chapterId}.${r.index}</td>
+          <td>${r.chapterTitle}</td>
+          <td>${r.task}</td>
+          <td>${r.completed ? "Voltooid" : "Open"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      body.appendChild(table);
+    });
+
+    contentEl.appendChild(connectionPanel);
+    contentEl.appendChild(summaryPanel);
+    contentEl.appendChild(tablePanel);
+  }
+
+  renderSidebar(chapters, null, "database");
+}
+
 function selectChapter(id) {
   const chapter = chapters.find((c) => c.id === id);
   if (!chapter) return;
@@ -638,7 +828,7 @@ function selectChapter(id) {
       const p = document.createElement("p");
       p.className = "muted-note";
       p.textContent =
-        "Check off goals as you complete them. Progress is saved automatically in your browser.";
+        "Check off goals as you complete them. Progress is saved in your browser and synced to Google Sheets when connected.";
       body.appendChild(p);
     });
 
@@ -663,7 +853,7 @@ function selectChapter(id) {
 }
 
 if (typeof document !== "undefined") {
-  const initApp = () => {
+  const initApp = async () => {
     const homeBtn = document.getElementById("home-btn");
     if (homeBtn) {
       homeBtn.addEventListener("click", selectHome);
@@ -677,6 +867,15 @@ if (typeof document !== "undefined") {
     const reqBtn = document.getElementById("requirements-btn");
     if (reqBtn) {
       reqBtn.addEventListener("click", selectRequirements);
+    }
+
+    const dbBtn = document.getElementById("database-btn");
+    if (dbBtn) {
+      dbBtn.addEventListener("click", selectDatabase);
+    }
+
+    if (sheetWebAppUrl) {
+      await pullFromGoogleSheet();
     }
 
     selectHome();
@@ -697,6 +896,7 @@ if (typeof module !== "undefined" && module.exports) {
     selectHome,
     selectRecommendations,
     selectRequirements,
+    selectDatabase,
     selectChapter
   };
 }
